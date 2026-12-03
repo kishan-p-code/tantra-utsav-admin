@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tantra Utsav – Admin Dashboard</title>
+<style>
+:root{
+  --bg:#f3f1fa;--surface:#ffffff;--ink:#1c1833;--muted:#6a6585;--line:#ddd8ee;
+  --accent:#5b3df5;--accent-ink:#ffffff;--chip:#ebe7fb;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14112a;--surface:#1e1a3a;--ink:#f1eefc;--muted:#a49fc4;--line:#322d58;--accent:#8f7bff;--accent-ink:#14112a;--chip:#2a2550;
+}}
+:root[data-theme="dark"]{
+  --bg:#14112a;--surface:#1e1a3a;--ink:#f1eefc;--muted:#a49fc4;--line:#322d58;--accent:#8f7bff;--accent-ink:#14112a;--chip:#2a2550;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 48px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{margin:0;font-size:clamp(1.6rem,4vw,2.3rem);letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--muted)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;min-width:200px}
+button,.btn{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:10px 14px}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-left:8px solid var(--accent);border-radius:8px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;gap:12px;align-items:center}
+
+.card h2{margin:2px 0 0;font-size:1.4rem;letter-spacing:-.01em;line-height:1.2}
+.tag{font-size:.8rem;color:var(--muted)}
+.url{font-size:.8rem;color:var(--muted);word-break:break-all}
+.actions{display:flex;gap:8px;margin-top:auto;padding-top:14px;border-top:2px dashed var(--line)}
+.btn{text-decoration:none;text-align:center;flex:1}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.empty{display:none;text-align:center;color:var(--muted);padding:40px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Tantra Utsav Admin</h1>
+      <p><span id="count">6</span> events · open any admin panel in a new tab</p>
+    </div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search events" aria-label="Search events">
+      <button id="all" type="button">Open all</button>
+    </div>
+  </header>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">No events match your search. Clear the search box to see all events.</p>
+</div>
+<div id="toast" role="status"></div>
+<script>
+var events=[
+ {icon:"🎮",name:"BGMI",tag:"Esports tournament",url:"https://tantra-utsav-bgmi.vercel.app/admin.html"},
+ {icon:"🎤",name:"PITCHCRAFT",tag:"Idea pitch",url:"https://tantra-utsav-idea-pitch.vercel.app/admin.html"},
+ {icon:"🏆",name:"TREASURE HUNT",tag:"Campus hunt",url:"https://tantra-utsav-treasure-hunt.vercel.app/admin.html"},
+ {icon:"🧠",name:"QuizParadox",tag:"Quiz",url:"https://tantra-utsav-techtock-quiz.vercel.app/admin.html"},
+ {icon:"🌐",name:"WEBVOLUTION",tag:"Web design challenge",url:"https://tantra-utsav-webvolution.vercel.app/admin.html"},
+ {icon:"🚀",name:"TIMEVERSE HACKATHON",tag:"Hackathon",url:"https://timeverse-hackathon.vercel.app/admin.html"}
+];
+var grid=document.getElementById("grid"),q=document.getElementById("q"),empty=document.getElementById("empty"),toast=document.getElementById("toast");
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function show(m){toast.textContent=m;toast.classList.add("show");setTimeout(function(){toast.classList.remove("show")},1600)}
+function render(){
+  var t=q.value.trim().toLowerCase();
+  var list=events.filter(function(e){return (e.name+" "+e.tag).toLowerCase().indexOf(t)>-1});
+  grid.innerHTML=list.map(function(e){
+    return '<article class="card"><div class="top"><div><div class="tag">'+esc(e.tag)+'</div><h2>'+esc(e.name)+'</h2></div></div>'+
+    '<div class="url">'+esc(e.url)+'</div>'+
+    '<div class="actions"><a class="btn primary" href="'+e.url+'" target="_blank" rel="noopener">Open admin</a>'+
+    '<button type="button" data-copy="'+e.url+'">Copy link</button></div></article>';
+  }).join("");
+  empty.style.display=list.length?"none":"block";
+  document.getElementById("count").textContent=list.length;
+}
+grid.addEventListener("click",function(ev){
+  var u=ev.target.getAttribute("data-copy");
+  if(!u)return;
+  try{navigator.clipboard.writeText(u).then(function(){show("Link copied")},function(){show("Copy failed")})}catch(e){show("Copy failed")}
+});
+document.getElementById("all").addEventListener("click",function(){
+  events.forEach(function(e){window.open(e.url,"_blank","noopener")});
+  show("If tabs were blocked, allow pop-ups for this page");
+});
+q.addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
